@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tel Aviv Table</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script><script type="module" src="app.js?v=2"></script></head>
+<body>
+<header><a class="brand" href="./">Tel Aviv <i>Table</i></a><button id="upload-open">Upload a menu</button></header>
+<main>
+<section class="intro"><div class="kicker">THE NEIGHBORHOOD MENU INDEX</div><h1>Find your next bite.</h1><p>Search for food, coffee, and drinks and see the cheapest listed prices nearby.</p>
+<form id="search-form" role="search"><label for="search" class="sr-only">Search dish or restaurant</label><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Dish, drink, or restaurant" autocomplete="off"></form>
+<div class="quick-search" aria-label="Popular searches"><button data-query="burger">Burger</button><button data-query="pizza">Pizza</button><button data-query="coffee">Coffee</button><button data-query="sandwich">Sandwich</button><button data-query="salad">Salad</button><button data-category="Tacos &amp; burritos">Tacos</button><button data-query="ramen">Ramen</button><button data-category="Sushi">Sushi</button><button data-category="Cocktails">Cocktails</button><button data-category="Beer &amp; cider">Beer</button><button data-category="Wine">Wine</button><button data-query="dessert">Dessert</button></div>
+<button id="meal-format" type="button" aria-pressed="false" aria-controls="cards">Full meals, platters &amp; combos <span aria-hidden="true">Off</span></button>
+<div class="location"><label for="area">Distances from</label><select id="area"><option value="" disabled>Live location</option><option value="32.0779,34.7746" selected>Dizengoff Square</option><option value="32.0808,34.7684">Frishman Beach</option><option value="32.0899,34.7768">Dizengoff &amp; Jabotinsky</option></select><button id="locate" type="button" aria-pressed="false">Use my location</button></div><div id="location-status" role="status"></div><a id="location-tab" target="_blank" rel="noopener" hidden>Open the app in a new tab</a>
+</section>
+<section class="workspace" aria-label="Menu results">
+<div class="results"><nav class="tabs" aria-label="Browse"><button id="offers-tab" aria-pressed="true">Menu prices</button><button id="venues-tab" aria-pressed="false">Places</button></nav>
+<div class="filters"><label>Category<select id="category"><option value="">All categories</option></select></label><label id="channel-filter">Price source<select id="channel"><option value="">All price sources</option></select></label><label>Sort by<select id="sort"><option value="price">Lowest price</option><option value="match">Best match</option><option value="distance">Closest</option><option value="recent">Newest prices</option></select></label></div>
+<p id="count" aria-live="polite">Loading menus…</p><div id="cards"></div><button id="more-results" type="button" hidden>Show more prices</button></div>
+<aside class="map-panel"><div id="map" aria-label="Map of results"></div><div class="map-caption">Seafront to Ibn Gabirol · Allenby to Jabotinsky</div></aside>
+</section>
+</main><footer>Published menu prices can change. Check the linked menu before you go. · Venue data © OpenStreetMap contributors.</footer>
+<dialog id="upload-dialog">
+<form id="upload-form">
+<div class="upload-title"><h2>Upload a menu</h2><button type="button" id="upload-close" aria-label="Close">×</button></div>
+<label>Restaurant<select id="upload-venue" required></select></label>
+<label>Menu photo or PDF<input id="upload-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" required></label>
+<label>Menu prices <small>Optional. Enter each item in English as name, category, price, portion. Use a semicolon between fields.</small>
+<textarea id="upload-rows" rows="5" placeholder="Cheeseburger; Burger; 45; Single"></textarea></label>
+<label>Price source<select id="upload-channel"><option>Dine-in menu</option><option>Takeaway menu</option><option>Delivery menu</option><option>Channel unknown</option></select></label>
+<p id="upload-status" role="status"></p><button type="submit" id="upload-submit">Save menu</button>
+</form>
+</dialog></body></html>

@@ -1,0 +1,74 @@
+dizengoff	breakfast	Dizengoff Breakfast	Breakfast	ארוחת בוקר	single=74;double=138
+dizengoff	breakfast	Shakshuka	Breakfast	שקשוקה	=67
+dizengoff	breakfast	French Toast	Breakfast	פרנץ טוסט	=58
+dizengoff	breakfast	Muesli	Breakfast	מוזלי	=49
+dizengoff	breakfast	Dizengoff Benedict	Breakfast	בנדיקט	=64
+dizengoff	breakfast	Small Breakfast	Breakfast	ארוחת בוקר	=55
+dizengoff	breakfast	Avocado Toast	Breakfast	טוסט אבוקדו	=59
+dizengoff	breakfast	Cappuccino	Coffee	קפה קפוצ׳ינו הפוך	small=14;large=16
+dizengoff	breakfast	Espresso	Coffee	אספרסו קפה	short=9;long=9;double=12
+dizengoff	breakfast	Macchiato	Coffee	מקיאטו קפה	single=9;double=12
+dizengoff	breakfast	Americano	Coffee	אמריקנו קפה	small=12;large=16
+dizengoff	breakfast	Cortado	Coffee	קורטדו קפה	=12
+dizengoff	breakfast	Turkish Coffee	Coffee	קפה טורקי	=12
+dizengoff	breakfast	Chai Latte	Drinks	צ׳אי לאטה	=19
+dizengoff	breakfast	Matcha	Drinks	מאצ׳ה	classic=24;vanilla cinnamon=26
+dizengoff	breakfast	Egg Salad Mini Sandwich	Sandwiches	כריך סלט ביצים	mini=27
+dizengoff	breakfast	Avocado Mini Sandwich	Sandwiches	כריך אבוקדו	mini=29
+dizengoff	breakfast	Omelette Mini Sandwich	Sandwiches	כריך חביתה	mini=27
+dizengoff	breakfast	Smoked Salmon Mini Sandwich	Sandwiches	כריך סלמון	mini=29
+dizengoff	breakfast	Tuna Salad Mini Sandwich	Sandwiches	כריך טונה	mini=27
+dizengoff	breakfast	Stracciatella Tomato Mini Sandwich	Sandwiches	כריך סטרצ׳טלה	mini=29
+dizengoff	lunch	House Bread	Starters	לחם פוקאצ׳ה	=35
+dizengoff	lunch	Arancini	Starters	ארנצ׳יני	=42
+dizengoff	lunch	Chicken Wings	Starters	כנפיים	=38
+dizengoff	lunch	Sea Bream Ceviche	Starters	סביצ׳ה	=71
+dizengoff	lunch	Beef Carpaccio	Starters	קרפצ׳יו	=62
+dizengoff	lunch	Polenta with Mixed Mushrooms	Starters	פולנטה פטריות	=54
+dizengoff	lunch	Bruschetta Sloppy Joe	Starters	ברוסקטה	=56
+dizengoff	lunch	Chopped Salad	Salads	סלט קצוץ	=54
+dizengoff	lunch	Caesar Salad	Salads	סלט קיסר	=63
+dizengoff	lunch	Quinoa & Feta Salad	Salads	סלט קינואה	=63
+dizengoff	lunch	Tomato & Stracciatella Salad	Salads	סלט עגבניות	=65
+dizengoff	lunch	Roasted Cauliflower Salad	Salads	סלט כרובית	=63
+dizengoff	lunch	Blue Cheese Salad	Salads	סלט גבינה כחולה	=65
+dizengoff	lunch	Chicken Schnitzel	Mains	שניצל עוף	=68
+dizengoff	lunch	Salmon Fillet	Mains	פילה סלמון	=86
+dizengoff	lunch	Grilled Chicken Breast	Mains	חזה עוף	=67
+dizengoff	lunch	Hamburger	Mains	המבורגר	220 g=69
+dizengoff	lunch	Vegan Curry	Mains	קארי טבעוני	=64
+dizengoff	lunch	Beetroot & Goat Cheese Tortellini	Pasta	טורטליני	=72
+dizengoff	lunch	Spaghetti Bolognese	Pasta	ספגטי בולונז	=69
+dizengoff	lunch	Cacio e Pepe	Pasta	פסטה	=68
+dizengoff	lunch	Spaghetti Melanzane	Pasta	ספגטי	=82
+dizengoff	lunch	Omelet Sandwich	Sandwiches	כריך חביתה	=52
+dizengoff	lunch	Greek Toast	Sandwiches	טוסט יווני	=54
+dizengoff	lunch	Schnitzel Challah Sandwich	Sandwiches	שניצל בחלה	=69	Weekends only
+dizengoff	lunch	Crispy Chicken Sandwich	Sandwiches	כריך עוף	=68
+dizengoff	lunch	Minute-steak Sandwich	Sandwiches	כריך סטייק	=64
+dizengoff	lunch	Red Kubbeh Soup	Soups	מרק קובה	=74
+dizengoff	lunch	Goulash Soup	Soups	מרק גולאש	=69
+dizengoff	lunch	Margherita / Vegan Pizza	Pizza	פיצה מרגריטה	=64
+dizengoff	lunch	Truffle Pizza	Pizza	פיצה כמהין	=68
+goocha	summer	Roasted Corno di Toro Pepper	Starters	פלפל קלוי	=32
+goocha	summer	Fish Ceviche	Starters	סביצ׳ה	=68
+goocha	summer	Red Tuna Tartare	Starters	טרטר טונה	=82
+goocha	summer	Seared Baby Squid	Starters	קלמרי	=73
+goocha	summer	Beef Fillet Carpaccio	Starters	קרפצ׳יו	=82
+goocha	summer	Fish Tacos	Starters	טאקו דג	=72
+goocha	summer	Crab Bruschetta	Starters	ברוסקטה סרטנים	=68
+goocha	summer	Fried Calamari	Starters	קלמרי מטוגן	=64
+goocha	summer	Crab Bisque	Soups	ביסק סרטנים	=69
+goocha	summer	Shrimp Roll Brioche	Sandwiches	שרימפס בריוש	=76
+goocha	summer	Garlic Bread	Starters	לחם שום	=35
+goocha	summer	Sourdough Bread	Starters	לחם מחמצת	=21
+goocha	summer	Caesar Salad	Salads	סלט קיסר	=64
+goocha	summer	Caesar Salad with Shrimp Tempura	Salads	סלט קיסר שרימפס	=79
+goocha	summer	Shrimp & Avocado Salad	Salads	סלט שרימפס אבוקדו	=88
+goocha	summer	Garlic & Butter Shrimp	Mains	שרימפס בחמאה	=84
+goocha	summer	Seared Octopus Tentacle	Mains	תמנון	=87
+goocha	summer	Seafood Curry	Mains	קארי פירות ים	=105
+goocha	summer	Seafood Pasta	Pasta	פסטה פירות ים	=104
+goocha	summer	Gnocchi with Sea Bream	Pasta	ניוקי דניס	=92
+goocha	summer	Cheeseburger	Mains	צ׳יזבורגר המבורגר	=84
+goocha	summer	Mussels & Fries Marinière	Mains	מולים	½ kg=98;1 kg=152
