@@ -101,7 +101,8 @@ function render(more = false) {
     const grouped = Map.groupBy(coffee,row=>row.venue.id);
     for (const rows of grouped.values()) {
       const sorted = [...rows].sort((a,b)=>a.price-b.price);
-      results.push({...sorted[0],name:'Coffee',coffeeRows:rows,checked:rows.map(r=>r.checked).sort().at(-1)});
+      const allCoffee = offers.filter(r=>r.kind==='coffee' && r.venueId===rows[0].venueId && (!channel || r.channel===channel));
+      results.push({...sorted[0],name:'Coffee',coffeeRows:allCoffee,checked:rows.map(r=>r.checked).sort().at(-1)});
     }
   }
   const name = (a,b) => a.name.localeCompare(b.name);
@@ -109,7 +110,7 @@ function render(more = false) {
     distance:(a,b)=>distance(a.venue)-distance(b.venue)||name(a,b),
     price:(a,b)=>a.price-b.price||name(a,b),
     affordability:(a,b)=>(a.venue.priceRating?.ratio ?? Infinity)-(b.venue.priceRating?.ratio ?? Infinity)||name(a,b),
-    recent:(a,b)=>b.checked.localeCompare(a.checked)||name(a,b),
+    recent:(a,b)=>String(b.checked||'').localeCompare(String(a.checked||''))||name(a,b),
     match:(a,b)=> Number(normalize(b.name).startsWith(tokens.join(' ')))-Number(normalize(a.name).startsWith(tokens.join(' ')))||name(a,b)
   }[sort]);
   $('count').textContent = mode === 'offers'
@@ -126,7 +127,7 @@ function render(more = false) {
     if (row.coffeeRows) {
       const lines = ['Cappuccino','Espresso','Iced coffee'].map(type=>{
         const entries=row.coffeeRows.filter(r=>r.format===type).sort((a,b)=>a.price-b.price);
-        return '<div class="coffee-line"><strong>'+escape(type)+'</strong><div>'+ (entries.length?entries.map(r=>'<div>'+money(r.price)+' · '+escape(r.channel)+' · '+escape(r.checked)+' '+(r.source?link(r.source,'Menu'):'')+'</div>').join(''):'Not listed for this search')+'</div></div>';
+        return '<div class="coffee-line"><strong>'+escape(type)+'</strong><div>'+ (entries.length?entries.map(r=>'<div>'+money(r.price)+' · '+escape(r.channel)+' · '+escape(r.checked)+' '+(r.source?link(r.source,'Menu'):'')+'</div>').join(''):'Not listed')+'</div></div>';
       }).join('');
       return '<article class="card"><div class="card-top"><div><h2>'+escape(venue.name)+'</h2><p>'+escape([venue.address,distance(venue).toFixed(1)+' km'].filter(Boolean).join(' · '))+'</p></div></div><div class="coffee-grid">'+lines+'</div><div class="detail"><button data-pin="'+escape(venue.id)+'">Locate</button></div></article>';
     }
@@ -163,6 +164,7 @@ function switchTab(next, category = '') {
   $('sort').querySelector('[value=affordability]').disabled = mode !== 'venues';
   if ($('sort').selectedOptions[0].disabled) $('sort').value = 'distance';
   if (mode === 'offers') $('sort').value = 'price';
+  else $('sort').value = 'affordability';
   $('channel-filter').hidden = mode !== 'offers';
   $('meal-format').hidden = mode !== 'offers';
   const channels = [...new Set(offers.map(row=>row.channel))].sort();
