@@ -1,3 +1,4 @@
+import { curate } from './curation.js';
 const $ = id => document.getElementById(id);
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const currency = new Intl.NumberFormat('en-IL', {style:'currency',currency:'ILS',maximumFractionDigits:2,minimumFractionDigits:0});
@@ -50,10 +51,12 @@ async function loadCatalog() {
   const catalog = await response.json();
   venues = catalog.venues;
   const branches = new Map(venues.map(venue=>[venue.id,venue]));
-  offers = catalog.offers.map(row=>({...row,formats:mealFormats(row),venue:branches.get(row.venueId)}));
+  const curated = curate(catalog.offers.filter(row=>branches.has(row.venueId)), venues);
+  offers = curated.offers.map(row=>({...row,formats:row.selection==='Complete meal' ? [...new Set([...mealFormats(row),'meal'])] : mealFormats(row),venue:branches.get(row.venueId)}));
   const uploads = Map.groupBy(catalog.uploads || [], row => row.venueId);
   for (const venue of venues) {
     venue.offerCount = 0;
+    venue.priceRating = curated.ratings[venue.id];
     venue.uploads = uploads.get(venue.id) || [];
   }
   for (const row of offers) row.venue.offerCount++;
@@ -87,28 +90,47 @@ function render(more = false) {
   const isFoodQuery = Object.values(aliases).some(group => group.split(' ').includes(query));
   let results = mode === 'offers' ? filtered.filter(row => {
     if (isFoodQuery && row.category === 'Extras') return false;
-    return matches(normalize([row.name,row.category,row.variant,row.aliases,...row.formats,foodAliases(row),...(row.searchAliases || [])].filter(Boolean).join(' ')));
+    return matches(normalize([row.name,row.category,row.variant,row.aliases,row.format,row.selection,...row.formats,foodAliases(row),...(row.searchAliases || [])].filter(Boolean).join(' ')));
   }) : [];
   if (mode === 'venues' || (!results.length && !isFoodQuery)) {
     results = filtered.filter(row => matches(normalize([row.venue.name,row.venue.address,row.venue.he,...(row.venue.searchAliases || [])].filter(Boolean).join(' '))));
+  }
+  if (mode === 'offers') {
+    const coffee = results.filter(row=>row.kind==='coffee');
+    results = results.filter(row=>row.kind!=='coffee');
+    const grouped = Map.groupBy(coffee,row=>row.venue.id);
+    for (const rows of grouped.values()) {
+      const sorted = [...rows].sort((a,b)=>a.price-b.price);
+      const allCoffee = offers.filter(r=>r.kind==='coffee' && r.venueId===rows[0].venueId && (!channel || r.channel===channel));
+      results.push({...sorted[0],name:'Coffee',coffeeRows:allCoffee,checked:rows.map(r=>r.checked).sort().at(-1)});
+    }
   }
   const name = (a,b) => a.name.localeCompare(b.name);
   results.sort({
     distance:(a,b)=>distance(a.venue)-distance(b.venue)||name(a,b),
     price:(a,b)=>a.price-b.price||name(a,b),
-    recent:(a,b)=>b.checked.localeCompare(a.checked)||name(a,b),
+    affordability:(a,b)=>(a.venue.priceRating?.ratio ?? Infinity)-(b.venue.priceRating?.ratio ?? Infinity)||name(a,b),
+    recent:(a,b)=>String(b.checked||'').localeCompare(String(a.checked||''))||name(a,b),
     match:(a,b)=> Number(normalize(b.name).startsWith(tokens.join(' ')))-Number(normalize(a.name).startsWith(tokens.join(' ')))||name(a,b)
   }[sort]);
   $('count').textContent = mode === 'offers'
-    ? results.length+' published prices across '+new Set(results.map(row=>row.venue.id)).size+' places'
+    ? results.length+' comparison results across '+new Set(results.map(row=>row.venue.id)).size+' places'
     : results.length+' places';
   $('more-results').hidden = results.length <= visibleCount;
   $('more-results').textContent = mode === 'offers' ? 'Show more prices' : 'Show more places';
   $('cards').innerHTML = results.slice(0, visibleCount).map(row => {
     const venue = row.venue;
-    const price = mode === 'offers' ? '<span class="price">'+money(row.price)+'</span>' : '';
+    const price = mode === 'offers' && !row.coffeeRows ? '<span class="price">'+money(row.price)+'</span>' : '';
     const secondary = [mode==='offers' ? venue.name : venue.type,venue.address,distance(venue).toFixed(1)+' km'].filter(Boolean).join(' · ');
-    const note = mode === 'offers' ? [row.variant,row.channel,'Price observed '+row.checked,row.note].filter(Boolean).join(' · ') : (venue.offerCount ? venue.offerCount+' published menu prices' : 'Prices pending');
+    const rating = venue.priceRating ? venue.priceRating.label+' · '+venue.priceRating.comparisons+' comparable dine-in prices' : 'Not enough comparable dine-in prices';
+    const note = mode === 'offers' ? [row.selection,row.format,row.variant,row.channel,'Price observed '+row.checked,row.note].filter(Boolean).join(' · ') : (venue.offerCount ? venue.offerCount+' representative prices · '+rating : 'Prices pending');
+    if (row.coffeeRows) {
+      const lines = ['Cappuccino','Espresso','Iced coffee'].map(type=>{
+        const entries=row.coffeeRows.filter(r=>r.format===type).sort((a,b)=>a.price-b.price);
+        return '<div class="coffee-line"><strong>'+escape(type)+'</strong><div>'+ (entries.length?entries.map(r=>'<div>'+money(r.price)+' · '+escape(r.channel)+' · '+escape(r.checked)+' '+(r.source?link(r.source,'Menu'):'')+'</div>').join(''):'Not listed')+'</div></div>';
+      }).join('');
+      return '<article class="card"><div class="card-top"><div><h2>'+escape(venue.name)+'</h2><p>'+escape([venue.address,distance(venue).toFixed(1)+' km'].filter(Boolean).join(' · '))+'</p></div></div><div class="coffee-grid">'+lines+'</div><div class="detail"><button data-pin="'+escape(venue.id)+'">Locate</button></div></article>';
+    }
     return '<article class="card"><div class="card-top"><div><h2 dir="auto">'+escape(row.name)+'</h2><p dir="auto">'+escape(secondary)+'</p></div>'+price+'</div><p>'+escape(note)+'</p><div class="detail">'+(row.source ? link(row.source,mode==='offers'?'View menu source':'View listing') : '')+(mode==='venues' ? venue.uploads.map((upload,index)=>link(upload.source,'Uploaded menu '+(index+1))).join('') : '')+'<button data-pin="'+escape(venue.id)+'">Locate</button></div></article>';
   }).join('') || '<p class="card">No matches. Try another dish, venue, or category.</p>';
   updatePins(results);
@@ -139,8 +161,10 @@ function switchTab(next, category = '') {
   $('venues-tab').setAttribute('aria-pressed', mode === 'venues');
   $('sort').options[0].disabled = mode !== 'offers';
   $('sort').options[3].disabled = mode !== 'offers';
+  $('sort').querySelector('[value=affordability]').disabled = mode !== 'venues';
   if ($('sort').selectedOptions[0].disabled) $('sort').value = 'distance';
   if (mode === 'offers') $('sort').value = 'price';
+  else $('sort').value = 'affordability';
   $('channel-filter').hidden = mode !== 'offers';
   $('meal-format').hidden = mode !== 'offers';
   const channels = [...new Set(offers.map(row=>row.channel))].sort();
