@@ -1,5 +1,18 @@
 import { curate } from './curation.js';
 const $ = id => document.getElementById(id);
+let uploadKey = '';
+async function configureUploads() {
+  // Static previews and deployments without an admin key must not show an
+  // upload action that cannot securely save data.
+  try {
+    const response = await fetch('app-config.json', {cache:'no-store'});
+    if (!response.ok) return;
+    const config = await response.json();
+    $('upload-open').hidden = !config.uploadsEnabled;
+  } catch {
+    $('upload-open').hidden = true;
+  }
+}
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const currency = new Intl.NumberFormat('en-IL', {style:'currency',currency:'ILS',maximumFractionDigits:2,minimumFractionDigits:0});
 const money = value => currency.format(value);
@@ -191,7 +204,7 @@ function stopLocation(message) {
   render();
 }
 try {
-  await loadCatalog();
+  await Promise.all([loadCatalog(), configureUploads()]);
   try {
     map = new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',bounds:area,fitBoundsOptions:{padding:25}});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
@@ -310,7 +323,10 @@ try {
     map.flyTo({center:[venue.lon,venue.lat],zoom:16});
   });
   $('upload-venue').replaceChildren(new Option('Choose a place',''), ...[...venues].sort((a,b)=>a.name.localeCompare(b.name)).map(venue=>new Option([venue.name,venue.address].filter(Boolean).join(' · '),venue.id)));
-  $('upload-open').addEventListener('click',()=>$('upload-dialog').showModal());
+  $('upload-open').addEventListener('click',()=>{
+    uploadKey = window.prompt('Enter the administrator menu-upload key:') || '';
+    if (uploadKey) $('upload-dialog').showModal();
+  });
   $('upload-close').addEventListener('click',()=>$('upload-dialog').close());
   $('upload-form').addEventListener('submit',async event=>{
     event.preventDefault();
@@ -326,7 +342,7 @@ try {
         if (!name || !category || !price) throw Error('Use name; category; price; portion on each line.');
         return {name,category,price,variant,channel};
       });
-      const response = await fetch('menus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      const response = await fetch('menus',{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Key':uploadKey},body:JSON.stringify({
         venueId:$('upload-venue').value,attachment:await attachmentData(file),offers:rows
       })});
       const data = await response.json();

@@ -9,12 +9,15 @@ import os
 from pathlib import Path
 import sqlite3
 import re
+from secrets import compare_digest
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 CATALOG = ROOT / "public/catalog.json"
 DATABASE = Path(os.environ.get("MENU_DATABASE", ROOT / "work/contributions.sqlite3"))
 MAX_FILE = 5 * 1024 * 1024
+# Uploads are administrative until moderation and abuse controls exist.
+MENU_UPLOAD_KEY = os.environ.get('MENU_UPLOAD_KEY', '')
 
 
 def connect():
@@ -57,6 +60,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path == "/app-config.json":
+            self.payload({"uploadsEnabled": bool(MENU_UPLOAD_KEY)})
+            return
         if path == "/healthz":
             self.payload({"status": "ok"})
             return
@@ -92,8 +98,17 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        if self.path != "/menus":
+        if urlparse(self.path).path != "/menus":
             self.send_error(404)
+            return
+        # A public, anonymous upload endpoint would allow anyone to exhaust
+        # the attached database volume or inject fabricated menu prices.
+        if not MENU_UPLOAD_KEY:
+            self.payload({"error": "Menu uploads are not enabled."}, 403)
+            return
+        supplied_key = self.headers.get("X-Upload-Key", "")
+        if not supplied_key or not compare_digest(supplied_key, MENU_UPLOAD_KEY):
+            self.payload({"error": "An admin upload key is required."}, 401)
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
