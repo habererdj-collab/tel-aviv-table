@@ -34,7 +34,12 @@ class ServerSecurityTests(unittest.TestCase):
             with urlopen(request, timeout=3) as response:
                 return response.status, json.load(response)
         except HTTPError as err:
-            return err.code, json.load(err)
+            raw = err.read()
+            try:
+                return err.code, json.loads(raw)
+            except ValueError:
+                # Unknown paths receive the standard HTML 404 body.
+                return err.code, {'error': raw.decode('utf-8', errors='replace')}
 
     def test_healthy(self):
         with urlopen(self.base+'/healthz',timeout=3) as response:
