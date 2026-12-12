@@ -42,3 +42,7 @@ dialog{width:min(92vw,510px);border:1px solid var(--line);border-radius:18px;pad
   background: var(--green);
   color: white;
 }
+
+.coffee-grid { display:grid; gap:0; margin:12px 0; }
+.coffee-line { display:grid; grid-template-columns:minmax(90px, 1fr) minmax(0, 2fr); gap:12px; padding:10px 0; border-top:1px solid #ddd; overflow-wrap:anywhere; }
+.coffee-line > div { font-size:.9rem; }
