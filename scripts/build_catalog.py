@@ -44,7 +44,17 @@ def rows(name):
 
 def osm_venues():
     venues = {}
-    for path in sorted((ROOT / "work/osm").glob("*.xml")):
+    tiles = sorted((ROOT / "work/osm").glob("*.xml"))
+    if not tiles:
+        # Preserve the last checked-in OSM snapshot when working on an
+        # environment without the original source tiles. Never replace a
+        # city-wide catalog with an empty pilot merely by rebuilding.
+        previous = ROOT / "public/catalog.json"
+        if previous.exists():
+            saved = json.loads(previous.read_text(encoding="utf-8"))
+            return [venue for venue in saved.get("venues", [])
+                    if venue.get("id", "").startswith("osm-")]
+    for path in tiles:
         tile = ET.parse(path).getroot()
         nodes = {node.get("id"): (float(node.get("lon")), float(node.get("lat")))
                  for node in tile.findall("node")}
