@@ -17,7 +17,8 @@ const normalize = value => value.toLowerCase().normalize('NFKD').replace(/\p{M}/
 const currency = new Intl.NumberFormat('en-IL', {style:'currency',currency:'ILS',maximumFractionDigits:2,minimumFractionDigits:0});
 const money = value => currency.format(value);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const area = [[34.756,32.063],[34.788,32.094]];
+// Approximate city-wide map start; not a municipal boundary check.
+const area = [[34.735,32.020],[34.855,32.155]];
 let preset = $('area').value;
 let origin = preset.split(',').map(Number);
 let locationWatch = null;
@@ -146,7 +147,9 @@ function render(more = false) {
     }
     return '<article class="card"><div class="card-top"><div><h2 dir="auto">'+escape(row.name)+'</h2><p dir="auto">'+escape(secondary)+'</p></div>'+price+'</div><p>'+escape(note)+'</p><div class="detail">'+(row.source ? link(row.source,mode==='offers'?'View menu source':'View listing') : '')+(mode==='venues' ? venue.uploads.map((upload,index)=>link(upload.source,'Uploaded menu '+(index+1))).join('') : '')+'<button data-pin="'+escape(venue.id)+'">Locate</button></div></article>';
   }).join('') || '<p class="card">No matches. Try another dish, venue, or category.</p>';
-  updatePins(results);
+  // Do not construct thousands of DOM markers on each filter keystroke.
+  // Pins track the results currently rendered in the list.
+  updatePins(results.slice(0, visibleCount));
 }
 function updatePins(results) {
   markers.forEach(marker => marker.remove());

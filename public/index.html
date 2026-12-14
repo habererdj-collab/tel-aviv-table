@@ -3,11 +3,11 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css?v=3">
-<script defer src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script><script type="module" src="app.js?v=4"></script></head>
+<script defer src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script><script type="module" src="app.js?v=5"></script></head>
 <body>
 <header><a class="brand" href="./">Tel Aviv <i>Table</i></a><button id="upload-open" hidden>Upload a menu</button></header>
 <main>
-<section class="intro"><div class="kicker">THE NEIGHBORHOOD MENU INDEX</div><h1>Find your next bite.</h1><p>Compare representative main dishes, meals, coffee and alcoholic drinks. Price sources and portions are labelled.</p>
+<section class="intro"><div class="kicker">TEL AVIV-YAFO FOOD PRICE INDEX</div><h1>Find your next bite.</h1><p>Compare representative main dishes, meals, coffee and alcoholic drinks. Price sources and portions are labelled.</p>
 <form id="search-form" role="search"><label for="search" class="sr-only">Search dish or restaurant</label><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Dish, drink, or restaurant" autocomplete="off"></form>
 <div class="quick-search" aria-label="Popular searches"><button data-query="burger">Burger</button><button data-query="pizza">Pizza</button><button data-query="coffee">Coffee</button><button data-query="sandwich">Sandwich</button><button data-query="salad">Salad</button><button data-category="Tacos &amp; burritos">Tacos</button><button data-query="ramen">Ramen</button><button data-category="Sushi">Sushi</button><button data-category="Cocktails">Cocktails</button><button data-category="Beer &amp; cider">Beer</button><button data-category="Wine">Wine</button></div>
 <button id="meal-format" type="button" aria-pressed="false" aria-controls="cards">Full meals, platters &amp; combos <span aria-hidden="true">Off</span></button>
@@ -17,7 +17,7 @@
 <div class="results"><nav class="tabs" aria-label="Browse"><button id="offers-tab" aria-pressed="true">Menu prices</button><button id="venues-tab" aria-pressed="false">Places</button></nav>
 <div class="filters"><label>Category<select id="category"><option value="">All categories</option></select></label><label id="channel-filter">Price source<select id="channel"><option value="">All price sources</option></select></label><label>Sort by<select id="sort"><option value="price">Lowest price</option><option value="match">Best match</option><option value="distance">Closest</option><option value="recent">Newest prices</option><option value="affordability">Relative affordability (places)</option></select></label></div>
 <p id="count" aria-live="polite">Loading menus…</p><div id="cards"></div><button id="more-results" type="button" hidden>Show more prices</button></div>
-<aside class="map-panel"><div id="map" aria-label="Map of results"></div><div class="map-caption">Seafront to Ibn Gabirol · Allenby to Jabotinsky</div></aside>
+<aside class="map-panel"><div id="map" aria-label="Map of results"></div><div class="map-caption">Tel Aviv-Yafo · Map shows currently listed results</div></aside>
 </section>
 </main><footer>Published menu prices can change. Check the linked menu before you go. · Venue data © OpenStreetMap contributors.</footer>
 <dialog id="upload-dialog">
