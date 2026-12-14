@@ -132,6 +132,40 @@ for venue_id, source, name, category, aliases, variant, raw_price, channel, obse
                        aliases=aliases, variant=variant, price=price, channel=channel,
                        checked=observed_on.isoformat(), note=note))
 
+# Optional, reviewed third-party feed. The importer preserves stable source IDs and
+# requires explicit approval for public reuse. Keep this separate from raw data.
+external_path = ROOT / "data/external-menu-catalog.json"
+if external_path.exists():
+    external = json.loads(external_path.read_text(encoding="utf-8"))
+    if external.get("version") != 1:
+        raise ValueError("Unsupported external menu catalog schema")
+    for venue in external["venues"]:
+        if venue["id"] in venue_by_id:
+            raise ValueError(f"External venue ID conflicts with primary catalog: {venue['id']}")
+        if not venue.get("source") or not venue.get("name"):
+            raise ValueError(f"Invalid imported venue: {venue.get('id')}")
+        if not math.isfinite(float(venue["lat"])) or not math.isfinite(float(venue["lon"])):
+            raise ValueError(f"Invalid imported coordinates: {venue.get('id')}")
+        venues.append(venue)
+        venue_by_id[venue["id"]] = venue
+    seen_keys = set()
+    for offer in external["offers"]:
+        key = offer.get("externalKey")
+        if not key or key in seen_keys:
+            raise ValueError(f"Duplicate or missing external menu identity: {key}")
+        seen_keys.add(key)
+        if offer["venueId"] not in venue_by_id:
+            raise ValueError(f"Orphan imported offer: {key}")
+        when = date.fromisoformat(offer["checked"])
+        if when < MIN_MENU_DATE:
+            raise ValueError(f"Imported price too old: {key}")
+        amount = float(offer["price"])
+        if not math.isfinite(amount) or amount <= 0:
+            raise ValueError(f"Invalid imported price: {key}")
+        if offer.get("channel") != "Delivery menu" or not offer.get("source"):
+            raise ValueError(f"Unlabelled imported price source: {key}")
+        offers.append(offer)
+
 labels = json.loads((ROOT / "data/english-labels.json").read_text(encoding="utf-8"))
 hebrew = re.compile(r"[\u0590-\u05ff]")
 
