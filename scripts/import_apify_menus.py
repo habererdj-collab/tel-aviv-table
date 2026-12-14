@@ -140,6 +140,7 @@ def normalise(provider, venues, items, current, geocodes=None, previous=None):
     imported_venues = {v["id"]: v for v in previous["venues"]}
     imported_offers = {v["externalKey"]: v for v in previous["offers"] if v.get("externalKey")}
     id_map = {}
+    source_by_store = {}
     issues = Counter()
     collision_list = []
     for record in venues:
@@ -188,9 +189,10 @@ def normalise(provider, venues, items, current, geocodes=None, previous=None):
                 continue
         venue_id = linked_id or f"{provider}-{re.sub('[^a-zA-Z0-9_-]', '-', key)[:100]}"
         id_map[key] = venue_id
+        source_by_store[key] = url
         if venue_id not in known:
             row = {
-                "id": venue_id, "name": name, "he": name_he, "type": "Takeaway" if provider == "10bis" else "Restaurant",
+                "id": venue_id, "name": name, "he": name_he, "type": "Restaurant",
                 "address": clean(record.get("address")), "lat": lat, "lon": lon, "source": url,
             }
             imported_venues[venue_id] = row
@@ -224,9 +226,8 @@ def normalise(provider, venues, items, current, geocodes=None, previous=None):
         except ValueError:
             issues["invalid_observation_date"] += 1
             continue
-        source = valid_source(item.get("url") or known[venue_id]["source"], provider)
-        if not source:
-            source = valid_source(known[venue_id]["source"], provider)
+        # An OSM-matched venue has an OSM listing URL, not a 10bis menu URL.
+        source = valid_source(item.get("url") or item.get("sourceUrl"), provider) or source_by_store.get(store_id, "")
         if not source:
             issues["missing_menu_source"] += 1
             continue
