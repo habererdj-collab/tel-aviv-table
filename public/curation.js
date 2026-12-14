@@ -98,10 +98,17 @@ export function curate(raw, venues) {
   const ratios=new Map();
   for(const rs of group(comparable,benchmarkKey).values()){
     if(new Set(rs.map(r=>r.venueId)).size<4)continue;
+    // Sort once, then find each leave-one-out peer median in O(1).
+    // Sorting every other venue's prices for every venue was quadratic.
+    const sorted = [...rs].sort((a,b)=>a.price-b.price);
+    const indexes = new Map(sorted.map((r,i)=>[r,i]));
+    const count = sorted.length-1;
     for(const r of rs){
-      const peers=rs.filter(p=>p.venueId!==r.venueId).map(p=>p.price);
+      const excluded = indexes.get(r);
+      const at = k => sorted[k+(k>=excluded?1:0)].price;
+      const peerMedian = (at(Math.floor((count-1)/2))+at(Math.floor(count/2)))/2;
       if(!ratios.has(r.venueId))ratios.set(r.venueId,[]);
-      ratios.get(r.venueId).push(r.price/median(peers));
+      ratios.get(r.venueId).push(r.price/peerMedian);
     }
   }
   const ratings={};
